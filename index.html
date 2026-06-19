@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>営業AIブック｜歌行燈</title>
+<style>
+  :root {
+    --bg: #f7f6f3;
+    --surface: #ffffff;
+    --surface2: #f0ede8;
+    --border: #e4dfd7;
+    --text: #1a1714;
+    --text-sub: #6b6460;
+    --accent: #8b4513;
+    --accent2: #c17f3e;
+    --accent3: #2d6a4f;
+    --accent4: #1d4e89;
+    --tag-bg: #f0e8df;
+    --tag-text: #7a4a28;
+    --highlight: #fff3e0;
+    --highlight-border: #f0a030;
+    --danger: #c0392b;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  [data-theme="dark"] {
+    --bg: #1a1714;
+    --surface: #242018;
+    --surface2: #2e2922;
+    --border: #3d3830;
+    --text: #f0ede8;
+    --text-sub: #9e9890;
+    --tag-bg: #3d2e20;
+    --tag-text: #e8b890;
+    --highlight: #2d2010;
+    --highlight-border: #b07820;
+    --shadow: 0 2px 12px rgba(0,0,0,0.3);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif; font-size: 14px; line-height: 1.7; transition: background 0.3s, color 0.3s; }
+  
+  /* ── ヘッダー ── */
+  #top-bar {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    box-shadow: var(--shadow);
+  }
+  #top-bar .brand { font-size: 13px; font-weight: 700; color: var(--accent); letter-spacing: .05em; }
+  #search-box {
+    flex: 1; min-width: 160px; max-width: 300px;
+    border: 1px solid var(--border); border-radius: 20px;
+    padding: 5px 14px; background: var(--bg); color: var(--text); font-size: 13px; outline: none;
+  }
+  #search-box:focus { border-color: var(--accent2); }
+  .btn-sm {
+    padding: 5px 14px; border-radius: 20px; border: 1px solid var(--border);
+    background: var(--surface2); color: var(--text); font-size: 12px; cursor: pointer;
+    transition: background .2s;
+  }
+  .btn-sm:hover { background: var(--tag-bg); }
+  .btn-sm.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  
+  /* ── レイアウト ── */
+  #layout { display: flex; min-height: 100vh; }
+  #sidebar {
+    width: 220px; flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 20px 0;
+    position: sticky; top: 53px; height: calc(100vh - 53px);
+    overflow-y: auto;
+  }
+  #sidebar a {
+    display: block; padding: 8px 20px;
+    color: var(--text-sub); text-decoration: none; font-size: 13px;
+    border-left: 3px solid transparent;
+    transition: all .2s;
+  }
+  #sidebar a:hover, #sidebar a.active {
+    color: var(--accent); background: var(--tag-bg);
+    border-left-color: var(--accent);
+  }
+  #sidebar .nav-section { font-size: 10px; font-weight: 700; color: var(--text-sub); padding: 14px 20px 4px; letter-spacing: .1em; text-transform: uppercase; }
+  #main { flex: 1; padding: 24px; max-width: 960px; }
+  
+  /* ── 注意バナー ── */
+  #notice-banner {
+    background: var(--highlight); border: 1px solid var(--highlight-border);
+    border-radius: var(--radius-sm); padding: 8px 16px;
+    font-size: 12px; color: #7a5010; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  
+  /* ── セクション ── */
+  .section { margin-bottom: 28px; }
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; user-select: none;
+    padding: 14px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition: background .2s;
+  }
+  .section-header:hover { background: var(--surface2); }
+  .section-header h2 { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .section-icon { font-size: 18px; }
+  .toggle-icon { font-size: 18px; color: var(--text-sub); transition: transform .3s; }
+  .section-body {
+    background: var(--surface);
+    border: 1px solid var(--border); border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    padding: 20px;
+    overflow: hidden;
+    transition: max-height .4s ease, padding .3s;
+  }
+  .section.collapsed .section-body { display: none; }
+  .section.collapsed .toggle-icon { transform: rotate(-90deg); }
+  
+  /* ── カード ── */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 14px;
+    transition: box-shadow .2s, transform .15s;
+  }
+  .card:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
+  .card-title { font-size: 11px; font-weight: 700; color: var(--text-sub); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+  .card-value { font-size: 18px; font-weight: 700; color: var(--text); }
+  .card-sub { font-size: 12px; color: var(--text-sub); margin-top: 4px; }
+  
+  /* 重要カード */
+  .highlight-card {
+    background: var(--highlight); border: 1.5px solid var(--highlight-border);
+    border-radius: var(--radius-sm); padding: 16px 18px; margin-bottom: 14px;
+  }
+  .highlight-card .label { font-size: 11px; font-weight: 700; color: #9a6010; letter-spacing: .08em; margin-bottom: 4px; }
+  .highlight-card p { font-size: 14px; color: var(--text); font-weight: 500; }
+  
+  /* 提案カード */
+  .proposal-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+  .proposal-card .p-header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+  .rank-badge {
+    width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0; margin-top: 1px;
+  }
+  .rank-1 { background: #c0a020; }
+  .rank-2 { background: #8a8a8a; }
+  .rank-3 { background: #a05020; }
+  .rank-4 { background: var(--accent4); }
+  .rank-5 { background: var(--accent3); }
+  .rank-n { background: var(--text-sub); }
+  .proposal-name { font-size: 14px; font-weight: 700; }
+  .proposal-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .meta-item { font-size: 12px; color: var(--text-sub); }
+  .meta-item strong { color: var(--text); }
+  
+  /* タグ */
+  .tag {
+    display: inline-block; padding: 2px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 600;
+    background: var(--tag-bg); color: var(--tag-text);
+    margin: 2px;
+  }
+  .tag.blue { background: #ddeeff; color: #1d4e89; }
+  .tag.green { background: #d4ede4; color: #1a5c3c; }
+  .tag.red { background: #fde8e8; color: #a02020; }
+  .tag.gray { background: var(--surface2); color: var(--text-sub); }
+  
+  /* テーブル */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: var(--surface2); font-weight: 700; text-align: left; padding: 9px 12px; border: 1px solid var(--border); }
+  td { padding: 9px 12px; border: 1px solid var(--border); vertical-align: top; }
+  tr:nth-child(even) td { background: var(--surface2); }
+  
+  /* 質問リスト */
+  .q-item {
+    display: flex; gap: 12px; padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+  .q-item:last-child { border-bottom: none; }
+  .q-num { font-size: 11px; font-weight: 700; color: var(--accent2); min-width: 22px; padding-top: 1px; }
+  .q-text { font-size: 13px; color: var(--text); }
+  .q-tag { font-size: 10px; padding: 1px 7px; border-radius: 10px; background: var(--tag-bg); color: var(--tag-text); flex-shrink: 0; margin-top: 2px; }
+  
+  /* ストーリー */
+  .story-step {
+    display: flex; gap: 16px; padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .story-step:last-child { border-bottom: none; }
+  .step-circle {
+    width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff;
+    font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .step-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .step-body { font-size: 13px; color: var(--text-sub); }
+  
+  /* SWOT */
+  .swot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .swot-box { border-radius: var(--radius-sm); padding: 14px; }
+  .swot-box.s { background: #d4ede4; border: 1px solid #a8d8c0; }
+  .swot-box.w { background: #fde8e8; border: 1px solid #f0b0b0; }
+  .swot-box.o { background: #ddeeff; border: 1px solid #a8c8f0; }
+  .swot-box.t { background: #fff3cd; border: 1px solid #f0cc70; }
+  .swot-label { font-size: 11px; font-weight: 700; letter-spacing: .1em; margin-bottom: 6px; }
+  .swot-box.s .swot-label { color: #1a5c3c; }
+  .swot-box.w .swot-label { color: #a02020; }
+  .swot-box.o .swot-label { color: #1d4e89; }
+  .swot-box.t .swot-label { color: #8a6000; }
+  .swot-box li { font-size: 13px; margin-left: 14px; margin-bottom: 3px; }
+  
+  /* メモ欄 */
+  textarea {
+    width: 100%; background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 12px; font-size: 13px; font-family: inherit;
+    resize: vertical; min-height: 80px; outline: none; transition: border-color .2s;
+  }
+  textarea:focus { border-color: var(--accent2); }
+  .save-btn {
+    margin-top: 8px; padding: 7px 18px; background: var(--accent);
+    color: #fff; border: none; border-radius: 20px; cursor: pointer; font-size: 13px;
+    transition: background .2s;
+  }
+  .save-btn:hover { background: var(--accent2); }
+  .memo-label { font-size: 12px; font-weight: 700; color: var(--text-sub); margin-bottom: 6px; margin-top: 14px; }
+  
+  /* ニュース */
+  .news-item { padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .news-item:last-child { border-bottom: none; }
+  .news-date { font-size: 11px; color: var(--text-sub); }
+  .news-title { font-size: 13px; font-weight: 600; margin: 2px 0; }
+  
+  /* ダッシュボードヘッダー */
+  #dash-header {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    color: #fff; border-radius: var(--radius); padding: 24px 28px; margin-bottom: 20px;
+    position: relative; overflow: hidden;
+  }
+  #dash-header::before {
+    content: ''; position: absolute; top: -40px; right: -40px;
+    width: 160px; height: 160px; border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+  }
+  #dash-header .company-name { font-size: 26px; font-weight: 700; letter-spacing: .04em; }
+  #dash-header .company-sub { font-size: 13px; opacity: .8; margin-top: 4px; }
+  #dash-header .dash-meta { display: flex; gap: 20px; margin-top: 14px; flex-wrap: wrap; }
+  #dash-header .dash-meta-item { font-size: 12px; opacity: .85; }
+  #dash-header .dash-meta-item strong { font-size: 14px; display: block; }
+  
+  /* 提案優先度 */
+  .priority-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .priority-row:last-child { border-bottom: none; }
+  .priority-bar { flex: 1; height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+  .priority-fill { height: 100%; border-radius: 3px; background: var(--accent); }
+  
+  /* 印刷 */
+  @media print {
+    #top-bar, #sidebar, .section-header { box-shadow: none; }
+    body { background: #fff; color: #000; }
+    .toggle-icon { display: none; }
+    .section.collapsed .section-body { display: block !important; }
+    #sidebar { display: none; }
+    #main { padding: 0; }
+    textarea { border: 1px solid #ccc; }
+    .save-btn { display: none; }
+  }
+  
+  /* スマホ */
+  @media (max-width: 700px) {
+    #sidebar { display: none; }
+    #main { padding: 14px; }
+    .card-grid { grid-template-columns: 1fr 1fr; }
+    .swot-grid { grid-template-columns: 1fr; }
+    #dash-header .company-name { font-size: 20px; }
+    table { font-size: 12px; }
+  }
+  
+  /* ハイライト検索 */
+  .search-highlight { background: #fff200; color: #000; border-radius: 2px; }
+  
+  /* セクション見出し内アイコン装飾 */
+  .section-num { font-size: 10px; font-weight: 700; color: var(--accent); background: var(--tag-bg); border-radius: 4px; padding: 2px 7px; margin-right: 4px; }
+  
+  hr.divider { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+  
+  .info-grid { display: grid; grid-template-columns: 120px 1fr; gap: 6px 14px; font-size: 13px; }
+  .info-label { font-weight: 700; color: var(--text-sub); }
+  
+  .cat-title { font-size: 12px; font-weight: 700; color: var(--accent); background: var(--tag-bg); border-radius: 4px; padding: 3px 10px; margin: 14px 0 8px; display: inline-block; }
+  
+  .three-q { background: var(--surface2); border-radius: var(--radius-sm); padding: 14px 18px; }
+  .three-q .tq-item { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .three-q .tq-item:last-child { border-bottom: none; }
+  .tq-num { font-size: 22px; font-weight: 700; color: var(--accent); min-width: 28px; }
+</style>
+</head>
+<body>
+
+<!-- ヘッダー -->
+<div id="top-bar">
+  <div class="brand">🍜 営業AIブック</div>
+  <input type="text" id="search-box" placeholder="🔍 ページ内検索..." oninput="doSearch(this.value)">
+  <button class="btn-sm" id="dark-btn" onclick="toggleDark()">🌙 ダーク</button>
+  <button class="btn-sm" onclick="window.print()">🖨️ 印刷</button>
+  <button class="btn-sm" onclick="expandAll()">展開</button>
+  <button class="btn-sm" onclick="collapseAll()">折りたたむ</button>
+</div>
+
+<div id="layout">
+<!-- サイドバー -->
+<nav id="sidebar">
+  <div class="nav-section">ナビゲーション</div>
+  <a href="#s0">🏠 ダッシュボード</a>
+  <a href="#s1">🏢 企業概要</a>
+  <a href="#s2">🍽️ メニュー分析</a>
+  <a href="#s3">⚙️ オペレーション</a>
+  <a href="#s4">💴 原価・課題仮説</a>
+  <a href="#s5">📰 ニュース・トレンド</a>
+  <a href="#s6">⚔️ 競合比較</a>
+  <a href="#s7">💡 営業提案アイデア</a>
+  <a href="#s8">❓ 商談質問リスト</a>
+  <a href="#s9">📖 商談ストーリー</a>
+  <a href="#s10">📊 SWOT分析</a>
+  <a href="#s11">📝 営業担当メモ</a>
+</nav>
+
+<!-- メインコンテンツ -->
+<main id="main">
+
+  <!-- 注意バナー -->
+  <div id="notice-banner">
+    ⚠️ このページは商談前の仮説整理用です。記載内容は公開情報をもとにした推察を含みます。事実確認は商談時に行ってください。
+  </div>
+
+  <!-- ── S0: ダッシュボード ── -->
+  <div id="s0">
+    <div id="dash-header">
+      <div class="company-name">歌 行 燈</div>
+      <div class="company-sub">和食チェーン（うどん・和食御膳）｜三重県桑名発・明治10年創業</div>
+      <div class="dash-meta">
+        <div class="dash-meta-item"><strong>2026年6月25日</strong>商談日</div>
+        <div class="dash-meta-item"><strong>だし・醤油・つゆ・たれ</strong>提案カテゴリ</div>
+        <div class="dash-meta-item"><strong>グループ計 約20〜30店舗</strong>規模感</div>
+        <div class="dash-meta-item"><strong>客単価 1,000〜2,200円</strong>価格帯</div>
+      </div>
+    </div>
+
+    <!-- 今日の結論 & 最重要仮説 -->
+    <div class="highlight-card">
+      <div class="label">📌 今日の結論</div>
+      <p>「歴史ある出汁文化」を持つ歌行燈は、うどん・はまぐりを軸にした御膳系メニューが主力。標準化されたセントラルキッチン型ではなく、店舗調理の可能性が高く、出汁の品質維持コストと職人依存が課題と考えられる。<strong>「本物感を保ちながらコストと手間を下げる出汁・つゆソリューション」</strong>が最も刺さる切り口。</p>
+    </div>
+    <div class="highlight-card" style="background:var(--surface2);border-color:var(--border);">
+      <div class="label">🔍 最重要仮説</div>
+      <p>うどんだしの安定供給に課題があり、天然素材由来の複合だしを使っている可能性が高い。業務用だしパックや合わせつゆへの切り替えによる<strong>原価10〜15%削減と作業時間短縮</strong>を同時に実現できると刺さる仮説。</p>
+    </div>
+
+    <!-- 提案優先度トップ5 -->
+    <div class="section-header" style="cursor:default;border-radius:var(--radius) var(--radius) 0 0;">
+      <h2><span class="section-icon">🥇</span> 提案優先度ランキング TOP5</h2>
+    </div>
+    <div class="section-body" style="border-top:1px solid var(--border); border-radius:0 0 var(--radius) var(--radius); margin-bottom:20px;">
+      <div class="priority-row">
+        <div class="rank-badge rank-1">1</div>
+        <div style="flex:1"><strong>うどん専用合わせだしパック</strong>
+          <div style="font-size:12px;color:var(--text-sub)">昆布×鰹×いりこの三種合わせ。本物感を保ちながら毎日の計量・煮出し作業を削減。職人不在でも一定品質を担保できる。</div>
+        </div>
+        <div class="priority-bar"><div class="priority-fill" style="width:95%"></div></div>
+      </div>
+      <div class="priority-row">
+        <div class="rank-badge rank-2">2</div>
+        <div style="flex:1"><strong>はまぐり/蛤風味だし醤油・割りだれ</strong>
+          <div style="font-size:12px;color:var(--text-sub)">桑名名産の蛤を活かした差別化タレ。インバウンド客にも訴求できる「地域本物感」を演出。</div>
+        </div>
+        <div class="priority-bar"><div class="priority-fill" style="width:82%"></div></div>
+      </div>
+      <div class="priority-row">
+        <div class="rank-badge rank-3">3</div>
+        <div style="flex:1"><strong>天ぷら用揚げ油管理＋衣専用つゆ（天つゆ）ベース</strong>
+          <div style="font-size:12px;color:var(--text-sub)">天ぷら・天丼メニューが多く、天つゆの安定品質が重要。濃縮タイプで原価・保存性改善。</div>
+        </div>
+        <div class="priority-bar"><div class="priority-fill" style="width:70%"></div></div>
+      </div>
+      <div class="priority-row">
+        <div class="rank-badge rank-4">4</div>
+        <div style="flex:1"><strong>茶漬け・お茶漬け専用だし・漬け醤油</strong>
+          <div style="font-size:12px;color:var(--text-sub)">〆のお茶漬けが名物。旨みの出るだし醤油で簡単に「和の余韻」を演出できる。</div>
+        </div>
+        <div class="priority-bar"><div class="priority-fill" style="width:60%"></div></div>
+      </div>
+      <div class="priority-row">
+        <div class="rank-badge rank-5">5</div>
+        <div style="flex:1"><strong>減塩・健康訴求つゆ（ランチ向け）</strong>
+          <div style="font-size:12px;color:var(--text-sub)">御膳ランチはシニア・女性客が多く、健康志向対応が集客差別化につながる。</div>
+        </div>
+        <div class="priority-bar"><div class="priority-fill" style="width:48%"></div></div>
+      </div>
+    </div>
+
+    <!-- 3つの必須質問 -->
+    <div class="section-header" style="cursor:default;border-radius:var(--radius) var(--radius) 0 0;">
+      <h2><span class="section-icon">❓</span> 商談で必ず聞く3問</h2>
+    </div>
+    <div class="section-body" style="border-top:1px solid var(--border);border-radius:0 0 var(--radius) var(--radius); margin-bottom:20px;">
+      <div class="three-q">
+        <div class="tq-item">
+          <div class="tq-num">Q1</div>
+          <div>現在のうどんだし・つゆは<strong>店内で毎日煮出して</strong>いますか？それとも業務用の希釈タイプをお使いですか？<span class="tag blue">オペ把握</span></div>
+        </div>
+        <div class="tq-item">
+          <div class="tq-num">Q2</div>
+          <div>原材料コストで<strong>今一番悩んでいる食材・調味料</strong>は何ですか？特に昆布・鰹節などの高騰は影響ありますか？<span class="tag red">原価課題</span></div>
+        </div>
+        <div class="tq-item">
+          <div class="tq-num">Q3</div>
+          <div>新商品・季節メニューを開発する際、<strong>調味料・だしの変更はどのプロセスで承認</strong>されますか（本部決裁か店舗判断か）？<span class="tag green">採用フロー</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- この企業に合う調味料カテゴリ -->
+    <div class="section-header" style="cursor:default;border-radius:var(--radius) var(--radius) 0 0;margin-bottom:0">
+      <h2><span class="section-icon">🧂</span> この企業に合いそうな調味料カテゴリ</h2>
+    </div>
+    <div class="section-body" style="border-top:1px solid var(--border);border-radius:0 0 var(--radius) var(--radius);margin-bottom:20px;">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;padding:4px 0;">
+        <span class="tag">🐟 合わせだしパック</span>
+        <span class="tag">🍶 希釈タイプ万能つゆ</span>
+        <span class="tag">🦪 蛤・魚介だし醤油</span>
+        <span class="tag blue">🌿 天つゆベース</span>
+        <span class="tag blue">🍵 お茶漬け専用だし</span>
+        <span class="tag green">🥬 減塩・健康つゆ</span>
+        <span class="tag green">🫙 煮物・炊き合わせ用たれ</span>
+        <span class="tag" style="background:#f0e0ff;color:#6030a0">🌸 季節限定フレーバー醤油</span>
+        <span class="tag red">🌶️ カレーうどん用スープベース</span>
+        <span class="tag gray">🫚 天ぷら用薄口醤油</span>
+      </div>
+    </div>
+
+    <!-- KPIカード -->
+    <div class="card-grid" style="margin-bottom:20px;">
+      <div class="card">
+        <div class="card-title">提案期待度</div>
+        <div class="card-value">★★★★☆</div>
+        <div class="card-sub">高品質・伝統重視。本物感を活かした提案が刺さりやすい</div>
+      </div>
+      <div class="card">
+        <div class="card-title">商談難易度</div>
+        <div class="card-value">中〜やや高</div>
+        <div class="card-sub">老舗ブランド意識強く、品質妥協は難しい</div>
+      </div>
+      <div class="card">
+        <div class="card-title">採用までの期間</div>
+        <div class="card-value">3〜6ヶ月</div>
+        <div class="card-sub">テスト導入→本部確認のフローと推察</div>
+      </div>
+      <div class="card">
+        <div class="card-title">想定ロット規模</div>
+        <div class="card-value">中規模</div>
+        <div class="card-sub">20〜30店舗規模。まずテスト店1〜3店から</div>
+      </div>
+    </div>
+  </div><!-- /s0 -->
+
+  <!-- ── S1: 企業概要 ── -->
+  <div class="section" id="s1">
+    <div class="section-header" onclick="toggleSection(this)">
+      <h2><span class="section-num">01</span><span class="section-icon">🏢</span> 企業概要</h2>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="info-grid" style="margin-bottom:14px;">
+        <span class="info-label">創業</span><span>1877年（明治10年）三重県桑名市</span>
+        <span class="info-label">業態</span><span>和食チェーン（うどん・御膳・蛤料理）</span>
+        <span class="info-label">グループ店舗</span><span>約20〜30店舗（三重・愛知・関東圏に展開）</span>
+        <span class="info-label">本店所在</span><span>三重県桑名市江戸町10番地</span>
+        <span class="info-label">客単価</span><span>ランチ1,000〜1,800円 / 宴会2,000〜6,000円</span>
+        <span class="info-label">ターゲット層</span><span>30〜60代の家族客・シニア・観光客（インバウンド含む）</span>
+        <span class="info-label">価格帯</span><span>中価格帯〜やや高め。セルフ系うどんチェーンより上位</span>
+        <span class="info-label">出店エリア</span><span>三重県・愛知県中心。百貨店（伊勢丹立川・新宿他）にも出店</span>
+        <span class="info-label">競合との差別化</span><span>150年の歴史と泉鏡花ゆかりのブランド力。蛤料理×うどんの希少な組合せ</span>
+      </div>
+      <hr class="divider">
+      <div class="cat-title">ブランド一覧（グループ）</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <span class="tag">歌行燈（本体）</span>
+        <span class="tag blue">風流日本料理 歌行燈</span>
+        <span class="tag green">やじろべえ</span>
+        <span class="tag">弥次郎平</span>
+        <span class="tag gray">四代目 横井製麺所</span>
+        <span class="tag gray">ゑべっさん</span>
+        <span class="tag gray">天すけ</span>
+      </div>
+      <hr class="divider">
+      <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:12px 14px;font-size:13px;color:var(--text-sub);">
+        <strong style="color:var(--text)">📣 営業での見方：</strong>老舗ブランドを守りながら多業態展開している。「歌行燈」本体は高単価で品質重視、グループの「横井製麺所」等はカジュアル寄り。提案は本体の品質訴求と、グループ全体でのスケールメリット両面から攻める。
+      </div>
+    </div>
+  </div>
+
+  <!-- ── S2: メニュー分析 ── -->
+  <div class="section" id="s2">
+    <div class="section-header" onclick="toggleSection(this)">
+      <h2><span class="section-num">02</span><span class="section-icon">🍽️</span> メニュー分析</h2>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="cat-title">看板・人気商品</div>
+      <table>
+        <tr><th>商品名</th><th>価格帯</th><th>特徴</th><th>調味料視点での着眼</th></tr>
+        <tr><td>天ぷらうどん</td><td>1,200円〜</td><td>コシのある麺＋カラッと揚げた天ぷら</td><td>天つゆの味・濃度が決め手。毎日大量使用</td></tr>
+        <tr><td>蛤歌行燈御膳</td><td>2,079円〜</td><td>うどん＋天ぷら＋ちらし寿司+茶碗蒸し</td><td>だし醤油・煮物用たれを複数使用</td></tr>
+        <tr><td>桑名蛤懐石</td><td>5,500円〜</td><td>蛤の土瓶蒸し・蛤寿司・焼き蛤など</td><td>蛤専用の醤油・たれの品質が直結</td></tr>
+        <tr><td>カレーうどん</td><td>1,000円〜</td><td>定番メニュー。リピーター向け</td><td>スープベース・カレーつゆの原価改善余地</td></tr>
+        <tr><td>味噌煮込み御膳</td><td>1,859円〜</td><td>名古屋風の濃厚みそ</td><td>特製味噌だれの安定確保が重要</td></tr>
+        <tr><td>お茶漬け（〆）</td><td>（セット）</td><td>名物の〆メニュー。時雨茶漬</td><td>だし醤油・茶漬けだしの品質が評判に直結</td></tr>
+      </table>
+      <hr class="divider">
+      <div class="cat-title">味の方向性と改善余地</div>
+      <div style="font-size:13px;line-height:1.8;">
+        <p>・<strong>だしの方向性：</strong>三重・伊勢地方的な上品な昆布×かつおのやや薄口だし。蛤の旨みを生かした独特の風味が特徴と考えられる。</p>
+        <p>・<strong>改善余地：</strong>天然素材使用コストが高騰する中、品質を落とさず原価を抑えた複合だし系商品への切り替えニーズがある可能性。</p>
+        <p>・<strong>季節商品との相性：</strong>冬の鍋焼きうどん・蛤鍋。夏の冷やしうどん・そうめん御膳。春は桜えびを活かした天ぷらなど。シーズナルだしの提案余地が高い。</p>
+      </div>
+      <hr class="divider">
+      <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:12px 14px;font-size:13px;color:var(--text-sub);">
+        <strong style="color:var(--text)">📣 営業での見方：</strong>天つゆ・だし醤油・煮物用たれ・カレーベースの4カテゴリが同時にニーズを持つ可能性が高い。訪問前にサンプル3種程度用意できると理想的。
+      </div>
+    </div>
+  </div>
+
+  <!-- ── S3: オペレーション ── -->
+  <div class="section" id="s3">
+    <div class="section-header" onclick="toggleSection(this)">
+      <h2><span class="section-num">03</span><span class="section-icon">⚙️</span> オペレーション分析</h2>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="highlight-card">
+        <div class="label">🔬 仮説：店舗調理 vs セントラルキッチン</div>
+        <p>グループ内に「横井製麺所」が存在することから、麺は製麺所から供給し、だし・たれは各店舗で仕込んでいる可能性が高い。高単価の蛤懐石は店舗内調理が基本と考えられる。完全セントラルキッチン化は難しいが、だし・たれのみアウトソース化することへのニーズは存在する可能性がある。</p>
+      </div>
+      <div class="card-grid" style="margin-top:12px;">
+        <div class="card">
+          <div class="card-title">🔴 手間がかかりそうな工程</div>
+          <div style="font-size:13px;margin-top:4px;">
+            ・毎日のだし煮出し作業<br>
+            ・天ぷら揚げ（時間・技術依存）<br>
+            ・蛤の処理・砂抜き<br>
+            ・御膳の多品目盛り付け
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">🟢 標準化しやすい部分</div>
+          <div style="font-size:13px;margin-top:4px;">
+            ・うどんつゆ（希釈タイプ化）<br>
+            ・天つゆ（濃縮ベース）<br>
+            ・カレーうどんのスープ<br>
+            ・煮物・炊き合わせのたれ
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">⏱️ 時短の余地</div>
+          <div style="font-size:13px;margin-top:4px;">
+            ・だしパック使用で煮出し時間削減<br>
+            ・合わせ割りだれで計量ゼロ化<br>
+            ・天つゆ濃縮で希釈のみに短縮
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">👥 人手不足対策</div>
+          <div style="font-size:13px;margin-top:4px;">
+            ・技術不要の即使いタイプ採用<br>
+            ・パート従業員でも扱えるレシピ化<br>
+            ・味の均一化でクレーム削減
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">♻️ 廃棄・ロス低減</div>
+          <div style="font-size:13px;margin-top:4px;">
+            ・だしカスの廃棄削減（パック化）<br>
+            ・希釈型つゆで在庫管理簡素化<br>
+            ・濃縮タイプで長期保存・使いきり
+          </div>
+        </div>
+      </div>
+      <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:12px 14px;font-size:13px;color:var(--text-sub);margin-top:14px;">
+        <strong style="color:var(--text)">📣 営業での見方：</strong>「品質は守りながら、仕込み作業を楽にしたい」というニーズが最も自然。職人技を否定せず、だし・たれのみを合理化するアプローチが受け入れられやすい。
+      </div>
+    </div>
+  </div>
+
+  <!-- ── S4: 原価・課題仮説 ── -->
+  <div class="section" id="s4">
+    <div class="section-header" onclick="toggleSection(this)">
+      <h2><span class="section-num">04</span><span class="section-icon">💴</span> 原価・課題仮説</h2>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="card-grid">
+        <div class="card" style="border-left:3px solid var(--danger)">
+          <div class="card-title">昆布・鰹節の原材料高騰</div>
+          <div style="font-size:13px;margin-top:4px;">北海道昆布・鹿児島鰹節ともに価格高騰が続く。だしに本物素材を使う店舗ほどインパクト大。費用対効果の高い代替ソリューションの提案タイミング。</div>
+        </div>
+        <div class="card" style="border-left:3px solid var(--accent2)">
+          <div class="card-title">原価率の意識ポイント</div>
+          <div style="font-size:13px;margin-top:4px;">御膳系は多品目のため食材ロスが出やすい。だし・たれの原価を5〜10%下げるだけで全体収益改善に直結する可能性がある。</div>
+        </div>
+        <div class="card" style="border-left:3px solid var(--accent3)">
+          <div class="card-title">ボリューム感と利益の両立</div>
+          <div style="font-size:13px;margin-top:4px;">客単価1,000〜2,200円帯で御膳の充実感を維持しながら利益を出すには、調味料コストの最適化が不可欠と考えられる。</div>
+        </div>
+        <div class="card" style="border-left:3px solid var(--accent4)">
+          <div class="card-title">差別化の難しさ</div>
+          <div style="font-size:13px;margin-top:4px;">セルフ系うどんチェーン（丸亀製麺等）との価格競争に巻き込まれないためにも、「本物のだし体験」という付加価値をより際立たせる素材が求められる。</div>
+        </div>
+        <div class="card" style="border-left:3px solid #9b59b6">
+          <div class="card-title">リピート率向上の余地</div>
+          <div style="font-size:13px;margin-top:4px;">季節ごとのつゆ・たれのリニューアルで「次も来たい」という理由を作れる。季節限定だしの提案が継続関係構築につながる。</div>
+        </div>
+        <div class="card" style="border-left:3px solid var(--text-sub)">
+          <div class="card-title">作業負担</div>
+          <div style="font-size:13px;margin-top:4px;">アルバイトが多い店舗では、煮出し・計量の複雑さがミスや品質ばらつきにつながるリスク。標準化製品による安定品質確保のニーズあり。</div>
+        </div>
+      </div>
+      <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:12px 14px;font-size:13px;color:var(--text-sub);margin-top:14px;">
+        <strong style="color:var(--text)">📣 営業での見方：</strong>「天然素材と同等の本物感＋コスト削減＋作業時間短縮」の三点セットを一つの提案で解決できる商品があれば最強。試食・官能評価を商談に持参することが重要。
+      </div>
+    </div>
+  </div>
+
+  <!-- ── S5: ニュース・トレンド ── -->
+  <div class="section" id="s5">
+    <div class="section-header" onclick="toggleSection(this)">
+      <h2><span class="section-num">05</span><span class="section-icon">📰</span> ニュース・トレンド</h2>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="news-item">
+        <div class="news-date">業界動向 2025〜2026</div>
+        <div class="news-title">🌏 インバウンド需要の回復・増加</div>
+        <div style="font-size:12px;color:var(--text-sub)">訪日外国人数が増加傾向。伊勢路・桑名は東海道の観光地として注目度あり。「本格和食」需要が高まっており、歌行燈の蛤×うどん体験はインバウンド訴求として差別化可能。英語メニュー・だし体験メニュー開発のニーズが発生しやすい。</div>
+      </div>
+      <div class="news-item">
+        <div class="news-date">業界動向 2024〜2026</div>
+        <div class="news-title">📈 原材料価格の継続高騰</div>
+        <div style="font-size:12px;color:var(--text-sub)">昆布・鰹節・小麦粉・食用油が引き続き高値で推移。外食チェーン全般でメニュー価格改定と原価見直しが加速。調味料コスト削減への感度が高まっている。</div>
+      </div>
+      <div class="news-item">
+        <div class="news-date">業界動向 2025</div>
+        <div class="news-title">💪 健康志向・減塩メニューの浸透</div>
+        <div style="font-size:12px;color:var(--text-sub)">シニア客が多い和食チェーンで、減塩つゆ・低カロリー御膳のニーズが高まっている。「おいしく減塩」できる素材の提案は差別化になりやすい。</div>
+      </div>
+      <div class="news-item">
+        <div class="news-date">業界動向 2025〜2026</div>
+        <div class="news-title">🍜 うどんチェーン競合の激化</div>
+        <div style="font-size:12px;color:var(--text-sub)">丸亀製麺（840店超）・はなまるうどん（440店超）がセルフ市場を席巻。資さんうどんが関東進出。歌行燈は「フルサービス・本格和食」で明確に差別化が必要な局面。</div>
+      </div>
+      <div class="news-item">
+        <div class="news-date">季節トレンド</div>
+        <div class="news-title">🌸 季節限定メニューの重要性</div>
+        <div style="font-size:12px;color:var(--text-sub)">春の桜・ふきのとう×うどん、夏の冷やし、秋の松茸・きのこ、冬の鍋・蛤。季節ごとのだし・たれ切り替えで集客強化できるサイクルがある。</div>
+      </div>
+      <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:12px 14px;font-size:13px;color:var(--text-sub);margin-top:14px;">
+        <strong style="color:var(--text)">📣 営業での見方：</strong>「インバウンド向けの本物感演出」と「原価削減」は今最も刺さりやすいテーマ。この2軸で提案を組み立てると話がつながりやすい。
+      </div>
+    </div>
+  </div>
+
+  <!-- ── S6: 競合比較 ── -->
+  <div class="section" id="s6">
+    <div class="section-header" onclick="toggleSection(this)">
+      <h2><span class="section-num">06</span><span class="section-icon">⚔️</span> 競合比較</h2>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div style="overflow-x:auto;">
+        <table>
+          <tr>
+            <th>チェーン名</th>
+            <th>価格帯</th>
+            <th>味の方向性</th>
+            <th>強み</th>
+            <th>弱み</th>
+            <th>歌行燈への提案余地</th>
+          </tr>
+          <tr>
+            <td><strong>丸亀製麺</strong><br><span class="tag gray" style="font-size:10px">セルフ・大手</span></td>
+            <td>500〜900円</td>
+            <td>讃岐系・白だし。店内製麺のできたて感</td>
+            <td>全国840店舗。圧倒的認知度。店内製麺の体験価値</td>
+            <td>フルサービスでない。高単価・懐石対応なし</td>
+            <td>「本格感・特別感」で明確に差別化できる。丸亀と被らないだし素材提案が有効</td>
+          </tr>
+          <tr>
+            <td><strong>はなまるうどん</strong><br><span class="tag gray" style="font-size:10px">セルフ・中堅</span></td>
+            <td>400〜800円</td>
+            <td>讃岐系・自社工場麺。だし薄め</td>
+            <td>吉野家HD系列。低価格・アクセスの良さ</td>
+            <td>体験価値の訴求が弱い。単価上げにくい</td>
+            <td>歌行燈とは客層・業態が異なるため直接競合は小さい</td>
+          </tr>
+          <tr>
+            <td><strong>杵屋（グルメ杵屋）</strong><br><span class="tag gray" style="font-size:10px">フルサービス</span></td>
+            <td>900〜1,800円</td>
+            <td>うどん・そば・御膳系。関西風だし</td>
+            <td>400店超。百貨店・SC出店で立地力</td>
+            <td>ブランドの独自性やや弱い</td>
+            <td>杵屋と同じ調味料メーカーが入っている可能性。差別化素材の提案チャンス</td>
+          </tr>
+          <tr>
+            <td><strong>サガミ（味の民芸）</strong><br><span class="tag gray" style="font-size:10px">フルサービス</span></td>
+            <td>1,000〜2,000円</td>
+            <td>和食御膳・蕎麦系。正統派和食</td>
+            <td>250店舗。ファミリー層に浸透</td>
+            <td>若年層への訴求が弱い</td>
+            <td>歌行燈とほぼ同じ客層。競合の動向を把握しておくと刺さる情報源になる</td>
+          </tr>
+        </table>
+      </div>
+      <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:12px 14px;font-size:13px;color:var(--text-sub);margin-top:14px;">
+        <strong style="color:var(--text)">📣 営業での見方：</strong>最大競合の丸亀製麺はセルフ・低単価。歌行燈は「フルサービス・中〜高単価」の別ゾーン。競合対策より「自社ブランドの品質訴求強化」の文脈で調味料提案を持ち込むと良い。
+      </div>
+    </div>
+  </div>
+
+  <!-- ── S7: 営業提案アイデア ── -->
+  <div class="section" id="s7">
+    <div class="section-header" onclick="toggleSection(this)">
+      <h2><span class="section-num">07</span><span class="section-icon">💡</span> 営業提案アイデア（20+）</h2>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+
+      <div class="cat-title">💰 コストダウン</div>
+      <div class="proposal-card">
+        <div class="p-header">
+          <div class="rank-badge rank-1">1</div>
+          <div>
+            <div class="proposal-name">天然素材同等の業務用合わせだしパック</div>
+            <div class="proposal-meta">
+              <span class="meta-item"><strong>期待効果：</strong>だし原価15〜25%削減</span>
+              <span class="meta-item"><strong>メリット：</strong>品質安定・廃棄削減</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-sub);margin-top:6px;"><strong>切り口：</strong>「昆布・鰹の高騰は御社でも課題ですよね？同等の旨みを維持しながら原価を落とせる商品を試食でご確認ください」</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proposal-card">
+        <div class="p-header">
+          <div class="rank-badge rank-n">2</div>
+          <div>
+            <div class="proposal-name">希釈タイプ万能つゆ（10倍濃縮）の導入</div>
+            <div class="proposal-meta">
+              <span class="meta-item"><strong>期待効果：</strong>仕込み作業50%削減</span>
+              <span class="meta-item"><strong>メリット：</strong>在庫削減・長期保存</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-sub);margin-top:6px;"><strong>切り口：</strong>「毎日の計量・仕込み時間を減らしつつ、現行の味プロファイルを再現できます。テスト比較させてください」</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cat-title">🔪 時短</div>
+      <div class="proposal-card">
+        <div class="p-header">
+          <div class="rank-badge rank-n">3</div>
+          <div>
+            <div class="proposal-name">だしパック×温水30秒抽出タイプ</div>
+            <div class="proposal-meta">
+              <span class="meta-item"><strong>期待効果：</strong>仕込み時間30分→5分</span>
+              <span class="meta-item"><strong>メリット：</strong>営業前の準備負担大幅削減</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-sub);margin-top:6px;"><strong>切り口：</strong>「朝の仕込みが最も大変なポイントはどこですか？」から入り、課題確認後に提案</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cat-title">🍜 味の改良</div>
+      <div class="proposal-card">
+        <div class="p-header">
+          <div class="rank-badge rank-2">4</div>
+          <div>
+            <div class="proposal-name">蛤エキス配合の特製割りだれ</div>
+            <div class="proposal-meta">
+              <span class="meta-item"><strong>期待効果：</strong>ブランド差別化強化</span>
+              <span class="meta-item"><strong>メリット：</strong>「桑名の本物感」を商品化</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-sub);margin-top:6px;"><strong>切り口：</strong>「蛤の旨みをつゆに活かすことで、他のうどんチェーンでは絶対真似できない独自の味になります」</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proposal-card">
+        <div class="p-header">
+          <div class="rank-badge rank-3">5</div>
+          <div>
+            <div class="proposal-name">お茶漬け専用だし醤油（〆メニュー強化）</div>
+            <div class="proposal-meta">
+              <span class="meta-item"><strong>期待効果：</strong>客単価UP・話題性</span>
+              <span class="meta-item"><strong>メリット：</strong>名物〆の体験価値向上</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-sub);margin-top:6px;"><strong>切り口：</strong>「歌行燈の時雨茶漬けは名物ですよね。そのだし醤油のクオリティをさらに上げる素材があります」</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cat-title">🌸 新メニュー開発 / 季節限定</div>
+      <div class="proposal-card">
+        <div class="p-header">
+          <div class="rank-badge rank-n">6</div>
+          <div>
+            <div class="proposal-name">冬限定：蛤×松茸だし鍋焼きうどんベース</div>
+            <div class="proposal-meta">
+              <span class="meta-item"><strong>期待効果：</strong>冬季売上20%UP想定</span>
+              <span class="meta-item"><strong>メリット：</strong>季節の特別感で来店動機強化</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-sub);margin-top:6px;"><strong>切り口：</strong>「昨冬の鍋焼きは好評と伺いました。来冬の仕込みに向けて、今からだしベースを検討してみませんか」</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proposal-card">
+        <div class="p-header">
+          <div class="rank-badge rank-n">7</div>
+          <div>
+            <div class="proposal-name">夏限定：伊勢茶×冷やしつゆ開発</div>
+            <div class="proposal-meta">
+              <span class="meta-item"><strong>期待効果：</strong>夏季客数維持</span>
+              <span class="meta-item"><strong>メリット：</strong>三重ブランドの訴求強化</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-sub);margin-top:6px;"><strong>切り口：</strong>「伊勢茶うどんは季節限定で根強い人気ですよね。専用の冷やしつゆベースで再現性を高めませんか」</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cat-title">🌿 健康志向</div>
+      <div class="proposal-card">
+        <div class="p-header">
+          <div class="rank-badge rank-4">8</div>
+          <div>
+            <div class="proposal-name">減塩つゆ（ランチ御膳向け）</div>
+            <div class="proposal-meta">
+              <span class="meta-item"><strong>期待効果：</strong>シニア・健康志向客の満足度UP</span>
+              <span class="meta-item"><strong>メリット：</strong>リピート率向上</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-sub);margin-top:6px;"><strong>切り口：</strong>「ランチのシニアのお客様から減塩希望の声はありますか？味を落とさない減塩設計の商品があります」</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proposal-card">
+        <div class="p-header">
+          <div class="rank-badge rank-n">9</div>
+          <div>
+            <div class="proposal-name">グルテンフリー・アレルゲン対応だし醤油</div>
+            <div class="proposal-meta">
+              <span class="meta-item"><strong>期待効果：</strong>インバウンド・アレルギー対応客の獲得</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-sub);margin-top:6px;"><strong>切り口：</strong>「インバウンド客の増加に伴い、グルテンフリー対応ニーズが高まっています。アレルゲン管理の課題はありますか？」</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cat-title">🌏 インバウンド対応</div>
+      <div class="proposal-card">
+        <div class="p-header">
+          <div class="rank-badge rank-n">10</div>
+          <div>
+            <div class="proposal-name">英語・多言語対応「だし体験キット」</div>
+            <div class="proposal-meta">
+              <span class="meta-item"><strong>期待効果：</strong>体験価値訴求・SNS拡散</span>
+              <span class="meta-item"><strong>メリット：</strong>口コミ集客強化</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-sub);margin-top:6px;"><strong>切り口：</strong>「外国人観光客が増えている今、だしの説明カード付き体験セットとして弊社商品を提案できます」</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cat-title">⚙️ オペレーション改善</div>
+      <div class="proposal-card">
+        <div class="p-header">
+          <div class="rank-badge rank-n">11</div>
+          <div>
+            <div class="proposal-name">計量不要の定量スプレータイプつゆ</div>
+            <div class="proposal-meta">
+              <span class="meta-item"><strong>期待効果：</strong>ミス削減・品質均一化</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-sub);margin-top:6px;"><strong>切り口：</strong>「計量ミスによる味のばらつきはクレームにつながりますよね。定量管理できるソリューションがあります」</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proposal-card">
+        <div class="p-header">
+          <div class="rank-badge rank-n">12</div>
+          <div>
+            <div class="proposal-name">天つゆ濃縮ベース（水で希釈するだけ）</div>
+            <div class="proposal-meta">
+              <span class="meta-item"><strong>期待効果：</strong>天ぷら品質の均一化</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-sub);margin-top:6px;"><strong>切り口：</strong>「天つゆの仕込みは毎日ですか？希釈するだけで安定品質を出せる天つゆベースをご紹介できます」</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="proposal-card">
+        <div class="p-header">
+          <div class="rank-badge rank-n">13</div>
+          <div>
+            <div class="proposal-name">煮物・炊き合わせ専用万能たれ</div>
+            <div class="proposal-meta">
+              <span class="meta-item"><strong>期待効果：</strong>御膳サイドメニューの工数削減</span>
+            </div>
+            <div style="font-size:12px;color:var(--text-sub);margin-top:6px;"><strong>切り口：</strong>「御膳の付け合わせの煮物は何種類くらい仕込みますか？まとめて使える万能たれがあります」</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cat-title">📦 歩留まり改善・その他</div>
+      <div class="proposal-card">
+        <div class="p-header">
+          <div class="rank-badge rank-n">14</div>
+          <div>
+            <div class="proposal-name">少量使い切りだしパック（ロス削減）</div>
+          </div>
+        </div>
+      </div>
+      <div class="proposal-card">
+        <div class="p-header">
+          <div class="rank-badge rank-n">15</div>
+          <div>
+            <div class="proposal-name">地域限定：三重×わさびだし醤油</div>
+          </div>
+        </div>
+      </div>
+      <div class="proposal-card">
+        <div class="p-header">
+          <div class="rank-badge rank-n">16</div>
+          <div>
+            <div class="proposal-name">カレーうどん専用スープベース（スパイス調整済み）</div>
+          </div>
+        </div>
+      </div>
+      <div class="proposal-card">
+        <div class="p-header">
+          <div class="rank-badge rank-n">17</div>
+          <div>
+            <div class="proposal-name">スタッフ教育用レシピ付き調味料セット</div>
+          </div>
+        </div>
+      </div>
+      <div class="proposal-card">
+        <div class="p-header">
+          <div class="rank-badge rank-n">18</div>
+          <div>
+            <div class="proposal-name">土産・EC展開用 縮小パッケージのだし商品提案</div>
+          </div>
+        </div>
+      </div>
+      <div class="proposal-card">
+        <div class="p-header">
+          <div class="rank-badge rank-n">19</div>
+          <div>
+            <div class="proposal-name">出汁がら再利用レシピ提案（フードロス削減提案）</div>
+          </div>
+        </div>
+      </div>
+      <div class="proposal-card">
+        <div class="p-header">
+          <div class="rank-badge rank-n">20</div>
+          <div>
+            <div class="proposal-name">グループ全店一括採用によるボリューム値引き提案</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:12px 14px;font-size:13px;color:var(--text-sub);margin-top:14px;">
+        <strong style="color:var(--text)">📣 営業での見方：</strong>まず①合わせだし②蛤風味だれ③天つゆの3本を軸に試食を用意し、「商談で必ず聞く3問」で課題を絞ってから提案を絞り込むと成約率が上がりやすい。
+      </div>
+    </div>
+  </div>
+
+  <!-- ── S8: 商談質問リスト ── -->
+  <div class="section" id="s8">
+    <div class="section-header" onclick="toggleSection(this)">
+      <h2><span class="section-num">08</span><span class="section-icon">❓</span> 商談で聞くべき質問（20問）</h2>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="q-item"><span class="q-num">Q1</span><span class="q-text">現在のうどんのだしは、毎朝店内で煮出していますか？それとも業務用の希釈タイプを使われていますか？</span><span class="q-tag">オペレーション</span></div>
+      <div class="q-item"><span class="q-num">Q2</span><span class="q-text">だし・つゆの原材料で、価格高騰の影響を特に感じている食材はありますか（昆布・鰹節・しょうゆ等）？</span><span class="q-tag">原価課題</span></div>
+      <div class="q-item"><span class="q-num">Q3</span><span class="q-text">新しい調味料・素材を採用するとき、どのような評価プロセスを経ますか？本部決裁ですか、店舗判断ですか？</span><span class="q-tag">採用フロー</span></div>
+      <div class="q-item"><span class="q-num">Q4</span><span class="q-text">現在のだし・つゆのサプライヤーはどちらですか？切り替えを検討したことはありますか？</span><span class="q-tag">現在の調味料</span></div>
+      <div class="q-item"><span class="q-num">Q5</span><span class="q-text">調理スタッフのスキルにばらつきはありますか？だし・つゆの仕込みミスがクレームにつながったことは？</span><span class="q-tag">オペレーション</span></div>
+      <div class="q-item"><span class="q-num">Q6</span><span class="q-text">季節メニューを開発するとき、だし・たれの変更はどのくらいの頻度で行いますか？</span><span class="q-tag">季節メニュー</span></div>
+      <div class="q-item"><span class="q-num">Q7</span><span class="q-text">冬の鍋焼きうどんや蛤鍋のだしは、特別なブレンドをしていますか？そのレシピは誰が管理していますか？</span><span class="q-tag">開発体制</span></div>
+      <div class="q-item"><span class="q-num">Q8</span><span class="q-text">グループ各ブランド（やじろべえ・横井製麺所等）で使うだし・つゆは共通化されていますか？</span><span class="q-tag">開発体制</span></div>
+      <div class="q-item"><span class="q-num">Q9</span><span class="q-text">グループ全体での購買コストを下げる仕組み（共同購買など）はありますか？</span><span class="q-tag">原価課題</span></div>
+      <div class="q-item"><span class="q-num">Q10</span><span class="q-text">新商品開発のとき、調味料の採用基準は「味」「コスト」「納期」のどれが優先されますか？</span><span class="q-tag">判断基準</span></div>
+      <div class="q-item"><span class="q-num">Q11</span><span class="q-text">インバウンド客向けに、メニューや調味料の対応（グルテンフリー・ハラル等）を検討されていますか？</span><span class="q-tag">インバウンド</span></div>
+      <div class="q-item"><span class="q-num">Q12</span><span class="q-text">天ぷらの天つゆは毎日作り直していますか？廃棄量は課題になっていますか？</span><span class="q-tag">オペレーション</span></div>
+      <div class="q-item"><span class="q-num">Q13</span><span class="q-text">お客様から「もっとこういう味にしてほしい」という要望で多いものはありますか？</span><span class="q-tag">味の改良</span></div>
+      <div class="q-item"><span class="q-num">Q14</span><span class="q-text">ランチ御膳のリピーター率は感覚的にどのくらいですか？また、リピートを増やすために取り組んでいることは？</span><span class="q-tag">競合意識</span></div>
+      <div class="q-item"><span class="q-num">Q15</span><span class="q-text">丸亀製麺・はなまるうどん等の大手セルフ系との差別化について、どのようにお考えですか？</span><span class="q-tag">競合意識</span></div>
+      <div class="q-item"><span class="q-num">Q16</span><span class="q-text">過去に調味料を切り替えて失敗した経験はありますか？どのような点が問題でしたか？</span><span class="q-tag">失敗ポイント</span></div>
+      <div class="q-item"><span class="q-num">Q17</span><span class="q-text">テスト導入の場合、何店舗から試していただけますか？評価期間はどのくらい想定しますか？</span><span class="q-tag">採用フロー</span></div>
+      <div class="q-item"><span class="q-num">Q18</span><span class="q-text">調味料のサンプル評価は、どなたが最終判断されますか（シェフ・本部担当・オーナー等）？</span><span class="q-tag">採用フロー</span></div>
+      <div class="q-item"><span class="q-num">Q19</span><span class="q-text">減塩・健康志向メニューへのニーズはお客様からありますか？今後対応を検討されていますか？</span><span class="q-tag">健康志向</span></div>
+      <div class="q-item"><span class="q-num">Q20</span><span class="q-text">今後の出店計画や新業態展開のご予定があれば、開発フェーズで調味料のご相談をいただけますか？</span><span class="q-tag">開発体制</span></div>
+    </div>
+  </div>
+
+  <!-- ── S9: 商談ストーリー ── -->
+  <div class="section" id="s9">
+    <div class="section-header" onclick="toggleSection(this)">
+      <h2><span class="section-num">09</span><span class="section-icon">📖</span> 商談ストーリー</h2>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="story-step">
+        <div class="step-circle">1</div>
+        <div>
+          <div class="step-title">アイスブレイク（2分）</div>
+          <div class="step-body">「泉鏡花の小説ゆかりのお店ですよね。桑名の蛤は有名ですが、うどんと蛤の組み合わせは歌行燈さんだけの独自文化だと思っています。インバウンドのお客様の反応はいかがですか？」→ 歴史・ブランドへのリスペクトを示しながら会話を始める。</div>
+        </div>
+      </div>
+      <div class="story-step">
+        <div class="step-circle">2</div>
+        <div>
+          <div class="step-title">現状把握（5分）</div>
+          <div class="step-body">「現在のだし・つゆはどのような形で仕込まれていますか？」（Q1〜Q4）→ 店内仕込みか業務用かを確認し、使用量・使用頻度・現行サプライヤーを把握する。</div>
+        </div>
+      </div>
+      <div class="story-step">
+        <div class="step-circle">3</div>
+        <div>
+          <div class="step-title">課題深掘り（5分）</div>
+          <div class="step-body">「昆布や鰹節の価格高騰は御社でも影響が出ていますか？」「仕込みの工数が多い工程はどこですか？」（Q2・Q5・Q12）→ コストと作業負担の両面で課題感を引き出す。</div>
+        </div>
+      </div>
+      <div class="story-step">
+        <div class="step-circle">4</div>
+        <div>
+          <div class="step-title">仮説提案（10分）</div>
+          <div class="step-body">「弊社の合わせだしパックは、昆布・鰹・いりこを最適配合しており、毎日の煮出し作業を大幅に短縮できます。また天然素材同等の旨みがあり、味のばらつきをなくせます。本日試食をご用意しました。」→ ①合わせだし②天つゆベース③蛤風味だれ醤油の3品を提示。</div>
+        </div>
+      </div>
+      <div class="story-step">
+        <div class="step-circle">5</div>
+        <div>
+          <div class="step-title">クロージング（3分）</div>
+          <div class="step-body">「まずは1〜2店舗でテスト導入いただけますか？評価期間は2週間を想定しています。ご感想をもとに配合のご調整も可能です。」→ テスト導入の敷居を下げ、小さいYESをもらう。</div>
+        </div>
+      </div>
+      <div class="story-step">
+        <div class="step-circle">6</div>
+        <div>
+          <div class="step-title">次回アクション</div>
+          <div class="step-body">テスト導入合意→ 1ヶ月後に評価ヒアリング訪問。不合意の場合→ 評価基準の再確認と別サンプル送付を約束して次回日程を決める。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── S10: SWOT ── -->
+  <div class="section" id="s10">
+    <div class="section-header" onclick="toggleSection(this)">
+      <h2><span class="section-num">10</span><span class="section-icon">📊</span> SWOT分析</h2>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="swot-grid">
+        <div class="swot-box s">
+          <div class="swot-label">💪 STRENGTH（強み）</div>
+          <ul>
+            <li>明治10年創業の150年ブランド</li>
+            <li>泉鏡花ゆかりの文化的ストーリー</li>
+            <li>桑名蛤×うどんの独自ポジション</li>
+            <li>百貨店（伊勢丹）にも出店できる信頼性</li>
+            <li>グループ内製麺所（横井製麺所）保有</li>
+            <li>季節・地域食材への対応力</li>
+          </ul>
+        </div>
+        <div class="swot-box w">
+          <div class="swot-label">⚠️ WEAKNESS（弱み）</div>
+          <ul>
+            <li>店舗数が少なく規模の経済が働きにくい</li>
+            <li>若年層・ファミリー以外への訴求が課題</li>
+            <li>職人依存の可能性（標準化の難しさ）</li>
+            <li>セルフ系チェーンと比べ価格が高い</li>
+            <li>SNS・デジタルマーケティング活用不明</li>
+          </ul>
+        </div>
+        <div class="swot-box o">
+          <div class="swot-label">🌟 OPPORTUNITY（機会）</div>
+          <ul>
+            <li>インバウンド観光客の増加</li>
+            <li>「本物の和食」への注目度上昇</li>
+            <li>健康志向・減塩ニーズの拡大</li>
+            <li>グルメ訪日旅行の増加（伊勢路需要）</li>
+            <li>EC・テイクアウト市場の拡大</li>
+          </ul>
+        </div>
+        <div class="swot-box t">
+          <div class="swot-label">⚡ THREAT（脅威）</div>
+          <ul>
+            <li>昆布・鰹節等の原材料高騰継続</li>
+            <li>セルフうどんチェーンのコスパ訴求強化</li>
+            <li>資さんうどんの全国展開（競合拡大）</li>
+            <li>少子高齢化による客数減リスク</li>
+            <li>人手不足・調理スタッフ確保難</li>
+          </ul>
+        </div>
+      </div>
+      <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:12px 14px;font-size:13px;color:var(--text-sub);margin-top:14px;">
+        <strong style="color:var(--text)">📣 営業での見方：</strong>SO戦略（強み×機会）＝インバウンド向け本物感強化がど真ん中のテーマ。WT戦略（弱み×脅威）＝原材料高騰×人手不足への対処として調味料の標準化提案が直結する。
+      </div>
+    </div>
+  </div>
+
+  <!-- ── S11: 営業メモ ── -->
+  <div class="section" id="s11">
+    <div class="section-header" onclick="toggleSection(this)">
+      <h2><span class="section-num">11</span><span class="section-icon">📝</span> 営業担当メモ</h2>
+      <span class="toggle-icon">▼</span>
+    </div>
+    <div class="section-body">
+      <div class="memo-label">📋 商談前メモ（持参資料・確認事項）</div>
+      <textarea id="memo-pre" placeholder="例：試食3品を持参。名刺交換相手の名前を確認。案内状を印刷。" oninput="autoSave('pre', this.value)"></textarea>
+
+      <div class="memo-label">🗒️ 自由メモ（気づき・仮説）</div>
+      <textarea id="memo-free" placeholder="例：担当者の傾向、気になったポイント、次回のアイデア等" oninput="autoSave('free', this.value)"></textarea>
+
+      <div class="memo-label">💬 商談後の振り返り</div>
+      <textarea id="memo-retro" placeholder="例：・先方の反応　・刺さった提案　・次回に向けた課題" oninput="autoSave('retro', this.value)"></textarea>
+
+      <div class="memo-label">📦 次回持参資料リスト</div>
+      <textarea id="memo-next" placeholder="例：・サンプル追加品　・コスト比較シート　・レシピ提案書" oninput="autoSave('next', this.value)"></textarea>
+
+      <button class="save-btn" onclick="saveAll()">💾 メモを保存（ローカル）</button>
+      <div id="save-msg" style="font-size:12px;color:var(--accent3);margin-top:8px;display:none;">✓ 保存しました</div>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<script>
+// ── 折りたたみ ──
+function toggleSection(header) {
+  const section = header.closest('.section');
+  section.classList.toggle('collapsed');
+}
+function expandAll() {
+  document.querySelectorAll('.section.collapsed').forEach(s => s.classList.remove('collapsed'));
+}
+function collapseAll() {
+  document.querySelectorAll('.section:not(.collapsed)').forEach(s => s.classList.add('collapsed'));
+}
+
+// ── ダークモード ──
+function toggleDark() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? '' : 'dark');
+  document.getElementById('dark-btn').textContent = isDark ? '🌙 ダーク' : '☀️ ライト';
+  localStorage.setItem('theme', isDark ? 'light' : 'dark');
+}
+(function(){
+  const t = localStorage.getItem('theme');
+  if (t === 'dark') { document.documentElement.setAttribute('data-theme','dark'); document.getElementById('dark-btn').textContent='☀️ ライト'; }
+})();
+
+// ── 検索 ──
+function doSearch(q) {
+  document.querySelectorAll('.search-highlight').forEach(el => {
+    el.outerHTML = el.innerHTML;
+  });
+  if (!q.trim()) return;
+  const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'gi');
+  const main = document.getElementById('main');
+  walkText(main, re);
+}
+function walkText(node, re) {
+  if (node.nodeType === 3) {
+    const t = node.textContent;
+    if (re.test(t)) {
+      const span = document.createElement('span');
+      span.innerHTML = t.replace(re, m => `<span class="search-highlight">${m}</span>`);
+      node.replaceWith(span);
+    }
+  } else if (node.nodeType === 1 && !['SCRIPT','STYLE','TEXTAREA','INPUT'].includes(node.tagName)) {
+    [...node.childNodes].forEach(c => walkText(c, re));
+  }
+}
+
+// ── メモ保存 ──
+function autoSave(key, val) { localStorage.setItem('memo_'+key, val); }
+function saveAll() {
+  ['pre','free','retro','next'].forEach(k => {
+    const el = document.getElementById('memo-'+k);
+    if(el) localStorage.setItem('memo_'+k, el.value);
+  });
+  const msg = document.getElementById('save-msg');
+  msg.style.display='block';
+  setTimeout(()=>msg.style.display='none', 2000);
+}
+(function(){
+  ['pre','free','retro','next'].forEach(k=>{
+    const el = document.getElementById('memo-'+k);
+    const val = localStorage.getItem('memo_'+k);
+    if(el && val) el.value = val;
+  });
+})();
+
+// ── スクロールナビ ──
+const navLinks = document.querySelectorAll('#sidebar a');
+function updateNav() {
+  let cur = '';
+  document.querySelectorAll('[id^="s"]').forEach(sec => {
+    if (window.scrollY >= sec.offsetTop - 80) cur = sec.id;
+  });
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#'+cur);
+  });
+}
+window.addEventListener('scroll', updateNav, { passive: true });
+navLinks.forEach(a => a.addEventListener('click', e => {
+  e.preventDefault();
+  const target = document.querySelector(a.getAttribute('href'));
+  if(target) window.scrollTo({ top: target.offsetTop - 70, behavior: 'smooth' });
+}));
+</script>
+</body>
+</html>
